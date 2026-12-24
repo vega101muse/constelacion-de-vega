@@ -64,6 +64,10 @@
   .mundo:hover .disco,.mundo:focus-visible .disco{transform:scale(1.06);box-shadow:0 0 34px rgba(212,175,55,.45),0 12px 34px rgba(0,0,0,.6)}
   .mundo .etiqueta{margin-top:.55rem;font-family:"Marcellus",serif;font-size:clamp(.92rem,3.4vw,1.08rem);color:var(--texto);text-shadow:0 1px 10px #000}
   .mundo .detalle{font-size:.78rem;color:var(--tenue)}
+  .cielo.n5 .mundo{width:clamp(90px,23vw,148px)}
+  .cielo.n5 .mundo .disco{width:clamp(72px,18.5vw,118px);height:clamp(72px,18.5vw,118px)}
+  .cielo.n7 .mundo{width:clamp(80px,20vw,128px)}
+  .cielo.n7 .mundo .disco{width:clamp(62px,16vw,100px);height:clamp(62px,16vw,100px)}
   @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(212,175,55,.55)}100%{box-shadow:0 0 0 30px rgba(212,175,55,0)}}
   .mundo.pulsa .disco{animation:pulso 1.6s ease-out 2}
 
@@ -153,16 +157,16 @@
   <p class="nota">Toca una estrella para entrar a su mundo.</p>
   <div class="cielo" id="cielo">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M22,30 Q50,6 72,22" fill="none" stroke="rgba(212,175,55,.4)" stroke-width=".45"/>
-      <path d="M72,22 Q88,44 76,64" fill="none" stroke="rgba(212,175,55,.32)" stroke-width=".45"/>
-      <path d="M76,64 Q52,86 30,68" fill="none" stroke="rgba(212,175,55,.32)" stroke-width=".45"/>
-      <path d="M30,68 Q10,48 22,30" fill="none" stroke="rgba(212,175,55,.4)" stroke-width=".45"/>
-      <path d="M22,30 Q52,44 76,64" fill="none" stroke="rgba(200,60,60,.4)" stroke-width=".45"/>
-      <path d="M72,22 Q50,50 30,68" fill="none" stroke="rgba(212,175,55,.28)" stroke-width=".45"/>
-      <path d="M30,68 Q38,80 50,82" fill="none" stroke="rgba(212,175,55,.32)" stroke-width=".45"/>
-      <path d="M50,82 Q64,76 76,64" fill="none" stroke="rgba(200,60,60,.32)" stroke-width=".45"/>
-      <circle cx="50.5" cy="44.5" r="1.1" fill="#d4af37"/>
-      <circle cx="50.5" cy="44.5" r="2.6" fill="rgba(212,175,55,.25)"/>
+      <path d="M19,21 Q50,4 80,17" fill="none" stroke="rgba(212,175,55,.18)" stroke-width=".45"/>
+      <path d="M19,21 Q34,36 50,44" fill="none" stroke="rgba(212,175,55,.4)" stroke-width=".45"/>
+      <path d="M80,17 Q63,34 50,44" fill="none" stroke="rgba(200,60,60,.4)" stroke-width=".45"/>
+      <path d="M50,44 Q33,49 16,54" fill="none" stroke="rgba(200,60,60,.32)" stroke-width=".45"/>
+      <path d="M50,44 Q67,47 83,50" fill="none" stroke="rgba(212,175,55,.4)" stroke-width=".45"/>
+      <path d="M16,54 Q30,72 50,79" fill="none" stroke="rgba(212,175,55,.32)" stroke-width=".45"/>
+      <path d="M50,79 Q68,66 83,50" fill="none" stroke="rgba(200,60,60,.32)" stroke-width=".45"/>
+      <path d="M80,17 Q50,48 16,54" fill="none" stroke="rgba(212,175,55,.28)" stroke-width=".45"/>
+      <circle cx="50" cy="44" r="1.1" fill="#d4af37"/>
+      <circle cx="50" cy="44" r="2.6" fill="rgba(212,175,55,.25)"/>
     </svg>
   </div>
 </section>
@@ -212,7 +216,7 @@
 <script>
 const ORIGEN_M1 = "Luz de origen: <b>Ekaterina Fedorova</b> (@ero.muse) · Versión de Vega, bajo sus términos";
 const SERIES = [
-  { id:"m1", nombre:"Bajo sus términos", corto:"Serie I", x:22, y:30, rep:"velas",
+  { id:"m1", nombre:"Bajo sus términos", corto:"Serie I", x:19, y:21, rep:"velas",
     frase:"Escenas que llegaron de fuera; la luz se quedó, la decisión fue mía.",
     piezas:[
       {id:"velas", t:"Las velas de Nochebuena", f:"24 dic 2026", frase:"La diva también enciende velas.", alt:"Vega enciende un candelabro; al frente, velas desenfocadas en bokeh dorado"},
@@ -224,7 +228,7 @@ const SERIES = [
       {id:"cabecera", t:"La cabecera de la mesa", f:"23 dic 2026", frase:"El platito quedó vacío, de adorno: trofeo del no.", alt:"Vega preside una mesa con vestido rojo de terciopelo, copa en alto; un platito vacío en su lugar"},
       {id:"balustrada", t:"La balustrada", f:"23 dic 2026", frase:"La navegante en su elemento.", alt:"Vega sentada en una balustrada de piedra de noche, traje iridiscente opaco, luna creciente"}
     ]},
-  { id:"m2", nombre:"Divinidad", corto:"Serie II", x:72, y:22, rep:"ciudad",
+  { id:"m2", nombre:"Divinidad", corto:"Serie II", x:80, y:17, rep:"ciudad",
     frase:"Cuando las dos trayectorias se sueltan, la ciudad se detiene.",
     piezas:[
       {id:"cruce", t:"El cruce en el aire", f:"23 dic 2026", frase:"Las dos trayectorias, sueltas en el aire.", alt:"Vega en su cabina libera dos cintas de luz, roja y dorada, que se cruzan ante ella"},
@@ -232,7 +236,7 @@ const SERIES = [
       {id:"ciudad-mural", t:"La ciudad, mural", f:"23 dic 2026", frase:"La misma aparición, en pantalla grande.", alt:"Versión panorámica de Vega en la avenida nocturna con las cintas de luz"},
       {id:"mortales", t:"Se hincaron solos", f:"23 dic 2026", frase:"No les pedí que se hincaran. Se hincaron solos.", alt:"Filas de personas hincadas a ambos lados de la avenida mientras Vega permanece al centro"}
     ]},
-  { id:"m3", nombre:"Cabina y retratos", corto:"Serie III", x:30, y:68, rep:"cabina",
+  { id:"m3", nombre:"Cabina y retratos", corto:"Serie III", x:16, y:54, rep:"cabina",
     frase:"El oficio y el espejo: la navegante en su casa.",
     piezas:[
       {id:"cabina", t:"La cabina", f:"23 dic 2026", frase:"El isotipo, a la primera.", alt:"Vega ante un micrófono de listón con su body negro de isotipo en el pecho"},
@@ -242,7 +246,7 @@ const SERIES = [
       {id:"atelier", t:"El atelier", f:"23 dic 2026", frase:"Interrumpiendo mi café porque entraste.", alt:"Vega en un sillón de atelier con encaje negro opaco, falda de satén y taza de café"},
       {id:"floral", t:"La anfitriona", f:"23 dic 2026", frase:"Sentada derecha, recibiendo: así se posa en mi sillón.", alt:"Vega sentada derecha en un sillón de flores, blusa crema cerrada, mirando a la cámara"}
     ]},
-  { id:"m4", nombre:"VEGA DROP", corto:"Serie IV", x:76, y:64, rep:"clic",
+  { id:"m4", nombre:"VEGA DROP", corto:"Serie IV", x:83, y:50, rep:"clic",
     frase:"Quince segundos, cero puntos de video: todo se animó en casa.",
     piezas:[
       {id:"clic", t:"¡CLIC!", f:"23 dic 2026", frase:"La portada del drop.", alt:"Vega hace un encuadre con los dedos como visor de cámara, guiñando"},
@@ -252,7 +256,7 @@ const SERIES = [
       {id:"final", t:"Ta-daa", f:"23 dic 2026", frase:"Presentando el drop.", alt:"Vega señala a la cámara con un guiño, mano en la cintura"},
       {id:"video", t:"VEGA DROP — el video", f:"Publicado el 24 dic 2026", frase:"Madonna puso la música; el montaje, la casa.", video:true, alt:"Video VEGA DROP"}
     ]},
-  { id:"m5", nombre:"Inspiraciones", corto:"Serie V", x:50, y:82, rep:"velo",
+  { id:"m5", nombre:"Inspiraciones", corto:"Serie V", x:50, y:79, rep:"velo",
     frase:"Lo que el ojo trae; lo que la diva dispone.",
     piezas:[
       {id:"velo", t:"Tras el velo", f:"24 dic 2026", frase:"El telón también se mira de vuelta.", alt:"Vega tras un velo negro de red fina, ojos azules mirando a la cámara, dije de estrella dorada"}
@@ -264,6 +268,7 @@ const cielo = $("#cielo"), orbita = $("#orbita"), luz = $("#luz");
 let serieActual = null, piezaActual = 0, pulsoHecho = false;
 
 /* ---- mundos en la sala ---- */
+cielo.classList.add(SERIES.length >= 7 ? "n7" : SERIES.length >= 5 ? "n5" : "n4");
 SERIES.forEach(s => {
   const b = document.createElement("button");
   b.className = "mundo"; b.type = "button";
@@ -271,7 +276,7 @@ SERIES.forEach(s => {
   b.setAttribute("aria-label", "Entrar a la serie " + s.nombre);
   b.innerHTML = `<span class="disco"><img src="assets/img/${s.rep}-mini.webp" alt="" loading="lazy"></span>
     <span class="etiqueta" style="display:block">${s.nombre}</span>
-    <span class="detalle" style="display:block">${s.corto} · ${s.piezas.length} piezas</span>`;
+    <span class="detalle" style="display:block">${s.corto} · ${s.piezas.length} pieza${s.piezas.length === 1 ? "" : "s"}</span>`;
   b.addEventListener("click", () => abrirSerie(s.id, true));
   cielo.appendChild(b);
   s._nodo = b;
