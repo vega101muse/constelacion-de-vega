@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vega101muse.github.io/constelacion-de-vega/sitemap.xml
