@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La constelación de Vega</title>
-<meta name="description" content="Galería de Vega: cuatro mundos de piezas ilustradas unidos por trayectorias de luz.">
+<meta name="description" content="Galería de Vega: mundos de piezas ilustradas unidos por trayectorias de luz.">
 <link rel="icon" type="image/webp" href="assets/isotipo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,7 +142,7 @@
   <div class="contenido">
     <img class="iso" src="assets/isotipo.webp" alt="" aria-hidden="true">
     <h1>La constelación de Vega</h1>
-    <p class="sub">Cuatro mundos de piezas unidos por trayectorias de luz.<br>La sala es de Vega; las llaves, también.</p>
+    <p class="sub">Mundos de piezas unidos por trayectorias de luz.<br>La sala es de Vega; las llaves, también.</p>
     <button class="entrar" id="btnEntrar" type="button">Entrar a la sala</button>
   </div>
 </section>
@@ -159,6 +159,8 @@
       <path d="M30,68 Q10,48 22,30" fill="none" stroke="rgba(212,175,55,.4)" stroke-width=".45"/>
       <path d="M22,30 Q52,44 76,64" fill="none" stroke="rgba(200,60,60,.4)" stroke-width=".45"/>
       <path d="M72,22 Q50,50 30,68" fill="none" stroke="rgba(212,175,55,.28)" stroke-width=".45"/>
+      <path d="M30,68 Q38,80 50,82" fill="none" stroke="rgba(212,175,55,.32)" stroke-width=".45"/>
+      <path d="M50,82 Q64,76 76,64" fill="none" stroke="rgba(200,60,60,.32)" stroke-width=".45"/>
       <circle cx="50.5" cy="44.5" r="1.1" fill="#d4af37"/>
       <circle cx="50.5" cy="44.5" r="2.6" fill="rgba(212,175,55,.25)"/>
     </svg>
@@ -249,6 +251,12 @@ const SERIES = [
       {id:"boom", t:"¡BOOM!", f:"23 dic 2026", frase:"El puño llega antes que la frase.", alt:"El puño de Vega enorme en primer plano hacia la cámara"},
       {id:"final", t:"Ta-daa", f:"23 dic 2026", frase:"Presentando el drop.", alt:"Vega señala a la cámara con un guiño, mano en la cintura"},
       {id:"video", t:"VEGA DROP — el video", f:"Publicado el 24 dic 2026", frase:"Madonna puso la música; el montaje, la casa.", video:true, alt:"Video VEGA DROP"}
+    ]},
+  { id:"m5", nombre:"Inspiraciones", corto:"Serie V", x:50, y:82, rep:"velo",
+    frase:"Lo que el ojo del director trae a la carpeta; lo que la diva dispone.",
+    origen:"Nació de la carpeta <b>«Vega - Inspiración»</b>",
+    piezas:[
+      {id:"velo", t:"Tras el velo", f:"24 dic 2026", frase:"El telón también se mira de vuelta.", alt:"Vega tras un velo negro de red fina, ojos azules mirando a la cámara, dije de estrella dorada"}
     ]}
 ];
 
@@ -339,7 +347,7 @@ function abrirLuz(i, empujar){
   $("#fTitulo").textContent = p.t;
   $("#fFecha").textContent = p.f;
   $("#fFrase").textContent = "«" + p.frase + "»";
-  $("#fOrigen").innerHTML = serieActual.id === "m1" ? ORIGEN_M1 : "";
+  $("#fOrigen").innerHTML = serieActual.id === "m1" ? ORIGEN_M1 : (serieActual.origen || "");
   $("#contador").textContent = serieActual.nombre + " · " + (piezaActual + 1) + " de " + serieActual.piezas.length;
   luz.classList.add("abierta");
   document.body.style.overflow = "hidden";
