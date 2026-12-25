@@ -197,11 +197,38 @@
       textura.colorSpace = THREE.SRGBColorSpace;
       textura.minFilter = THREE.LinearFilter;
       textura.magFilter = THREE.LinearFilter;
-      const plano = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.6935, 0.8669),
-        new THREE.MeshBasicMaterial({ map: textura, toneMapped: false })
-      );
-      plano.position.set(0, 0.0294, 0.001);
+      const matVideo = new THREE.MeshBasicMaterial({ map: textura, toneMapped: false });
+      // Relieve 2.5D: la ventana es una malla desplazada por su mapa de profundidad
+      // (rostro y micrófono al frente, cabina detrás). Si el mapa no carga, plano liso.
+      let plano;
+      try {
+        const imgProf = await new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im); im.onerror = rej;
+          im.src = 'assets/ar/profundidad.png';
+        });
+        const cv = document.createElement('canvas');
+        cv.width = imgProf.naturalWidth; cv.height = imgProf.naturalHeight;
+        const cx2 = cv.getContext('2d', { willReadFrequently: true });
+        cx2.drawImage(imgProf, 0, 0);
+        const datos = cx2.getImageData(0, 0, cv.width, cv.height).data;
+        const geo = new THREE.PlaneGeometry(0.6935, 0.8669, 100, 125);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i) / 0.6935 + 0.5;
+          const v = pos.getY(i) / 0.8669 + 0.5;
+          const px = Math.min(cv.width - 1, Math.max(0, Math.round(u * (cv.width - 1))));
+          const py = Math.min(cv.height - 1, Math.max(0, Math.round((1 - v) * (cv.height - 1))));
+          const d = datos[(py * cv.width + px) * 4] / 255;
+          pos.setZ(i, 0.001 + d * 0.045);
+        }
+        geo.computeVertexNormals();
+        plano = new THREE.Mesh(geo, matVideo);
+        plano.position.set(0, 0.0294, 0);
+      } catch (e) {
+        plano = new THREE.Mesh(new THREE.PlaneGeometry(0.6935, 0.8669), matVideo);
+        plano.position.set(0, 0.0294, 0.001);
+      }
       anchor.group.add(plano);
 
       // ---------- LA LUZ SALE DE LA TARJETA (v2: 3D real sobre el retrato) ----------
@@ -313,7 +340,7 @@
         }
       }
 
-      anchor.onTargetFound = () => { pista.textContent = 'Ahí está. Inclínala y mira la luz salir.'; video.play().catch(() => {}); };
+      anchor.onTargetFound = () => { pista.textContent = 'Ahí está. Inclínala: tengo relieve y la luz sale.'; video.play().catch(() => {}); };
       anchor.onTargetLost = () => { pista.textContent = 'Encuadra la tarjeta completa…'; video.pause(); };
 
       pista.textContent = 'Permite la cámara y encuadra la tarjeta completa.';
