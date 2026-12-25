@@ -105,6 +105,11 @@
       <image:caption>Vega en su cabina brinda hacia la cámara con una copa, entre guirnaldas, estrellitas doradas y el micrófono</image:caption>
     </image:image>
     <image:image>
+      <image:loc>https://vega101muse.github.io/constelacion-de-vega/assets/img/vinilo-grande.webp</image:loc>
+      <image:title>Lado A — Cabina y retratos</image:title>
+      <image:caption>Vega en su cabina sostiene un disco de vinilo junto al rostro, con audífonos al cuello, la tornamesa y el micrófono de listón entre estantes de discos</image:caption>
+    </image:image>
+    <image:image>
       <image:loc>https://vega101muse.github.io/constelacion-de-vega/assets/img/clic-grande.webp</image:loc>
       <image:title>¡CLIC! — VEGA DROP</image:title>
       <image:caption>Vega hace un encuadre con los dedos como visor de cámara, guiñando</image:caption>
@@ -168,6 +173,11 @@
       <image:loc>https://vega101muse.github.io/constelacion-de-vega/assets/img/nieve-grande.webp</image:loc>
       <image:title>La nieve también escucha — Inspiraciones</image:title>
       <image:caption>Vega fuera de su cabaña bajo la nieve que cae, con la capa roja sobre el traje, una mano en alto recibiendo copos que brillan dorados y la ventana cálida detrás</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://vega101muse.github.io/constelacion-de-vega/assets/img/faro-grande.webp</image:loc>
+      <image:title>La farera — Inspiraciones</image:title>
+      <image:caption>Vega en la galería de un faro al anochecer, con la capa roja al viento y una linterna de llama en forma de estrella, el haz del faro y el mar detrás</image:caption>
     </image:image>
   </url>
   <url>
