@@ -204,13 +204,123 @@
       plano.position.set(0, 0.0294, 0.001);
       anchor.group.add(plano);
 
-      anchor.onTargetFound = () => { pista.textContent = 'Ahí está. Inclina la tarjeta despacio.'; video.play().catch(() => {}); };
+      // ---------- LA LUZ SALE DE LA TARJETA (v2: 3D real sobre el retrato) ----------
+      const SP = new THREE.Vector3(-0.008, 0.088, 0.004); // chispa del isotipo, unidades del marcador
+      function bez3(p0, p1, p2, n) {
+        const out = [];
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+          out.push(new THREE.Vector3(
+            a * p0.x + b * p1.x + c * p2.x,
+            a * p0.y + b * p1.y + c * p2.y,
+            a * p0.z + b * p1.z + c * p2.z));
+        }
+        return out;
+      }
+      function hacerCinta(hex) {
+        const SEG = 60;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array((SEG + 1) * 2 * 3);
+        const col = new Float32Array((SEG + 1) * 2 * 3);
+        const idx = [];
+        for (let i = 0; i < SEG; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        geo.setIndex(idx);
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95,
+          blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.frustumCulled = false;
+        const c = new THREE.Color(hex);
+        return { mesh, pintar(pts, ancho) {
+          for (let i = 0; i <= SEG; i++) {
+            const p = pts[i], pa = pts[Math.max(0, i - 1)], pb = pts[Math.min(SEG, i + 1)];
+            let sx = pb.y - pa.y, sy = -(pb.x - pa.x);
+            const L = Math.hypot(sx, sy) || 1; sx /= L; sy /= L;
+            const w = ancho * (0.3 + 0.7 * Math.sin(Math.PI * i / SEG)) / 2;
+            pos.set([p.x + sx * w, p.y + sy * w, p.z, p.x - sx * w, p.y - sy * w, p.z], i * 6);
+            const b = 0.3 + 0.7 * Math.sin(Math.PI * i / SEG);
+            col.set([c.r * b, c.g * b, c.b * b, c.r * b, c.g * b, c.b * b], i * 6);
+          }
+          geo.attributes.position.needsUpdate = true;
+          geo.attributes.color.needsUpdate = true;
+        } };
+      }
+      const cintaR = hacerCinta(0xff463c), cintaO = hacerCinta(0xffc850);
+      anchor.group.add(cintaR.mesh); anchor.group.add(cintaO.mesh);
+
+      function texturaResplandor() {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+        const g = cv.getContext('2d');
+        const grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+        grad.addColorStop(0, 'rgba(255,250,230,1)');
+        grad.addColorStop(0.25, 'rgba(255,214,120,0.85)');
+        grad.addColorStop(1, 'rgba(255,180,60,0)');
+        g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+        const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+        return tx;
+      }
+      const texLuz = texturaResplandor();
+      const chispa3d = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLuz, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true }));
+      anchor.group.add(chispa3d);
+      const motas = [];
+      for (let i = 0; i < 10; i++) {
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLuz, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true, opacity: 0 }));
+        s.userData = { fase: i / 10, dx: (Math.sin(i * 37.7) * 0.5) * 0.22, dy: (Math.cos(i * 23.3) * 0.5) * 0.12 };
+        anchor.group.add(s); motas.push(s);
+      }
+      const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * t);
+      function animarLuz(t) {
+        let ptsR, ptsO, pChispa, esc = 0.05;
+        if (t < 0.8) {                       // enrolladas en la superficie
+          const k = ease(t / 0.8), r = 0.012 + 0.05 * k;
+          ptsR = []; ptsO = [];
+          for (let i = 0; i <= 60; i++) {
+            const a = i / 60 * Math.PI * 2;
+            ptsR.push(new THREE.Vector3(SP.x + r * Math.cos(a), SP.y + r * 0.62 * Math.sin(a), SP.z));
+            ptsO.push(new THREE.Vector3(SP.x - r * Math.cos(a), SP.y + r * 0.62 * Math.sin(a), SP.z));
+          }
+          pChispa = SP.clone(); esc = 0.045 + 0.015 * Math.sin(t * 9);
+        } else if (t < 2.2) {                // se despegan y se cruzan en el aire
+          const k = ease((t - 0.8) / 1.4);
+          ptsR = bez3(SP, new THREE.Vector3(SP.x - 0.24 * k, SP.y + 0.02 * k, 0.10 * k), new THREE.Vector3(SP.x + 0.19 * k, SP.y + 0.075 * k, 0.155 * k), 60);
+          ptsO = bez3(SP, new THREE.Vector3(SP.x + 0.24 * k, SP.y + 0.02 * k, 0.10 * k), new THREE.Vector3(SP.x - 0.19 * k, SP.y + 0.075 * k, 0.155 * k), 60);
+          pChispa = new THREE.Vector3(SP.x, SP.y + 0.075 * k, 0.155 * k); esc = 0.05 + 0.035 * k;
+        } else if (t < 3.6) {                // órbita suspendida sobre el pecho
+          const k = (t - 2.2) / 1.4, C = new THREE.Vector3(SP.x, SP.y + 0.012, 0.135);
+          ptsR = []; ptsO = [];
+          for (let i = 0; i <= 60; i++) {
+            const a = i / 60 * Math.PI * 2 + k * 1.7;
+            ptsR.push(new THREE.Vector3(C.x + 0.20 * Math.cos(a), C.y + 0.08 * Math.sin(a), C.z + 0.02 * Math.sin(2 * a)));
+            ptsO.push(new THREE.Vector3(C.x + 0.20 * Math.cos(a + Math.PI), C.y + 0.08 * Math.sin(a + Math.PI), C.z + 0.02 * Math.sin(2 * a + Math.PI)));
+          }
+          pChispa = new THREE.Vector3(C.x, C.y + 0.08, C.z); esc = 0.06 + 0.012 * Math.sin(t * 7);
+        } else {                             // regresan a casa
+          const k = ease((t - 3.6) / 1.4), q = 1 - k;
+          ptsR = bez3(new THREE.Vector3(SP.x + 0.19 * q, SP.y + 0.075 * q, 0.155 * q), new THREE.Vector3(SP.x - 0.24 * q, SP.y + 0.02 * q, 0.10 * q), SP, 60);
+          ptsO = bez3(new THREE.Vector3(SP.x - 0.19 * q, SP.y + 0.075 * q, 0.155 * q), new THREE.Vector3(SP.x + 0.24 * q, SP.y + 0.02 * q, 0.10 * q), SP, 60);
+          pChispa = SP.clone(); esc = 0.07 - 0.025 * k;
+        }
+        cintaR.pintar(ptsR, 0.016); cintaO.pintar(ptsO, 0.016);
+        chispa3d.position.copy(pChispa);
+        chispa3d.scale.set(esc, esc, 1);
+        const activas = (t > 0.8 && t < 3.8);
+        for (const m of motas) {
+          const vida = (t / 5 + m.userData.fase) % 1;
+          m.position.set(SP.x + m.userData.dx * vida, SP.y + m.userData.dy * vida + 0.02 * vida, 0.02 + 0.17 * vida);
+          m.material.opacity = activas ? 0.5 * Math.sin(Math.PI * vida) : 0;
+          const e2 = 0.012 + 0.01 * vida; m.scale.set(e2, e2, 1);
+        }
+      }
+
+      anchor.onTargetFound = () => { pista.textContent = 'Ahí está. Inclínala y mira la luz salir.'; video.play().catch(() => {}); };
       anchor.onTargetLost = () => { pista.textContent = 'Encuadra la tarjeta completa…'; video.pause(); };
 
       pista.textContent = 'Permite la cámara y encuadra la tarjeta completa.';
       await mindar.start();
       arActivo = true;
-      renderer.setAnimationLoop(() => { renderer.render(scene, camera); });
+      const reloj = new THREE.Clock();
+      renderer.setAnimationLoop(() => { animarLuz(reloj.getElapsedTime() % 5); renderer.render(scene, camera); });
     } catch (e) {
       errorCaja.style.display = 'block';
       errorCaja.innerHTML = '<strong>No se pudo abrir la cámara.</strong><br>Si denegaste el permiso: en iPhone toca «aA» en la barra de direcciones → Cámara → Permitir; en Android toca el icono junto a la dirección → Permisos → Cámara. Después recarga la página. También puedes cerrar y pulsar «Verla viva sin cámara».<br><small>Detalle técnico: ' + ((e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e)) + '</small>';
