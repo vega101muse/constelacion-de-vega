@@ -116,9 +116,12 @@
 { "imports": { "three": "./lib/three.module.js" } }
 </script>
 <script>
-  // --- aviso de navegador interno (Instagram/WhatsApp/TikTok rompen la cámara) ---
-  if (/Instagram|FBAN|FBAV|TikTok|WhatsApp|musical_ly/i.test(navigator.userAgent)) {
-    document.getElementById('avisoWebview').style.display = 'block';
+  // --- aviso de navegador interno (los WebView rompen la cámara) ---
+  const sinCamaraApi = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  if (sinCamaraApi || /Instagram|FBAN|FBAV|TikTok|WhatsApp|musical_ly|; wv\)/i.test(navigator.userAgent)) {
+    const av = document.getElementById('avisoWebview');
+    av.style.display = 'block';
+    if (sinCamaraApi) av.querySelector('strong').textContent = 'Este navegador no puede abrir la cámara.';
   }
   document.getElementById('btnCopiar').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(location.href); document.getElementById('btnCopiar').textContent = 'Enlace copiado ✓'; }
@@ -167,6 +170,9 @@
     document.getElementById('arVista').classList.add('abierto');
     pista.textContent = 'Preparando la experiencia…';
     try {
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+        throw new Error('Este navegador no expone la cámara (vista interna de una app). Abre la página en Chrome o Safari.');
+      }
       const THREE = await import('./lib/three.module.js');
       const { MindARThree } = await import('./lib/mindar-image-three.prod.js');
       mindar = new MindARThree({
@@ -207,7 +213,7 @@
       renderer.setAnimationLoop(() => { renderer.render(scene, camera); });
     } catch (e) {
       errorCaja.style.display = 'block';
-      errorCaja.innerHTML = '<strong>No se pudo abrir la cámara.</strong><br>Si denegaste el permiso: en iPhone toca «aA» en la barra de direcciones → Cámara → Permitir; en Android toca el icono junto a la dirección → Permisos → Cámara. Después recarga la página. También puedes cerrar y pulsar «Verla viva sin cámara».';
+      errorCaja.innerHTML = '<strong>No se pudo abrir la cámara.</strong><br>Si denegaste el permiso: en iPhone toca «aA» en la barra de direcciones → Cámara → Permitir; en Android toca el icono junto a la dirección → Permisos → Cámara. Después recarga la página. También puedes cerrar y pulsar «Verla viva sin cámara».<br><small>Detalle técnico: ' + ((e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e)) + '</small>';
       pista.textContent = 'Algo se atravesó.';
     }
   });
