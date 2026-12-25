@@ -155,11 +155,11 @@
   // --- las tarjetas de la baraja ---
   const CARTAS = {
     cabina: { nombre: 'La cabina', mind: './assets/ar/targets.mind', loop: './assets/ar/loop.mp4',
-      prof: 'assets/ar/profundidad.png', sp: [-0.008, 0.088],
+      prof: 'assets/ar/profundidad.png', sp: [-0.008, 0.088], orb: { sube: 0.075, ancho: [0.24, 0.19], z: 0.115, cy: -0.01, rx: 0.185, ry: 0.05, cz: 0.095 },
       img: 'assets/img/tarjeta.webp', imprimir: 'assets/ar/tarjeta-imprimir.png',
       alt: 'Tarjeta de Vega: su retrato ilustrado en la cabina, ante el micrófono, dentro de un marco dorado con estrellas y su isotipo al pie' },
     capa: { nombre: 'La capa roja', mind: './assets/ar/targets-capa.mind', loop: './assets/ar/loop-capa.mp4',
-      prof: 'assets/ar/profundidad-capa.png', sp: [-0.034, 0.235],
+      prof: 'assets/ar/profundidad-capa.png', sp: [-0.034, 0.235], orb: { sube: 0.03, ancho: [0.17, 0.14], z: 0.10, cy: -0.05, rx: 0.135, ry: 0.038, cz: 0.085 },
       img: 'assets/img/tarjeta-capa.webp', imprimir: 'assets/ar/tarjeta-capa-imprimir.png',
       alt: 'Tarjeta de Vega: de pie con su capa larga de terciopelo rojo bajo un haz de luz, dentro de un marco dorado con estrellas y su isotipo al pie' }
   };
@@ -350,6 +350,7 @@
         anchor.group.add(s); motas.push(s);
       }
       const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * t);
+      const O = cfg.orb;
       function animarLuz(t) {
         let ptsR, ptsO, pChispa, esc = 0.05;
         if (t < 0.8) {                       // enrolladas en la superficie
@@ -363,22 +364,22 @@
           pChispa = SP.clone(); esc = 0.045 + 0.015 * Math.sin(t * 9);
         } else if (t < 2.2) {                // se despegan y se cruzan en el aire
           const k = ease((t - 0.8) / 1.4);
-          ptsR = bez3(SP, new THREE.Vector3(SP.x - 0.24 * k, SP.y + 0.02 * k, 0.075 * k), new THREE.Vector3(SP.x + 0.19 * k, SP.y + 0.075 * k, 0.115 * k), 60);
-          ptsO = bez3(SP, new THREE.Vector3(SP.x + 0.24 * k, SP.y + 0.02 * k, 0.075 * k), new THREE.Vector3(SP.x - 0.19 * k, SP.y + 0.075 * k, 0.115 * k), 60);
-          pChispa = new THREE.Vector3(SP.x, SP.y + 0.075 * k, 0.115 * k); esc = 0.05 + 0.035 * k;
+          ptsR = bez3(SP, new THREE.Vector3(SP.x - O.ancho[0] * k, SP.y + 0.02 * k, 0.075 * k), new THREE.Vector3(SP.x + O.ancho[1] * k, SP.y + O.sube * k, O.z * k), 60);
+          ptsO = bez3(SP, new THREE.Vector3(SP.x + O.ancho[0] * k, SP.y + 0.02 * k, 0.075 * k), new THREE.Vector3(SP.x - O.ancho[1] * k, SP.y + O.sube * k, O.z * k), 60);
+          pChispa = new THREE.Vector3(SP.x, SP.y + O.sube * k, O.z * k); esc = 0.05 + 0.035 * k;
         } else if (t < 3.6) {                // órbita suspendida sobre el pecho
-          const k = (t - 2.2) / 1.4, C = new THREE.Vector3(SP.x, SP.y - 0.01, 0.095);
+          const k = (t - 2.2) / 1.4, C = new THREE.Vector3(SP.x, SP.y + O.cy, O.cz);
           ptsR = []; ptsO = [];
           for (let i = 0; i <= 60; i++) {
             const a = i / 60 * Math.PI * 2 + k * 1.7;
-            ptsR.push(new THREE.Vector3(C.x + 0.185 * Math.cos(a), C.y + 0.05 * Math.sin(a), C.z + 0.014 * Math.sin(2 * a)));
-            ptsO.push(new THREE.Vector3(C.x + 0.185 * Math.cos(a + Math.PI), C.y + 0.05 * Math.sin(a + Math.PI), C.z + 0.014 * Math.sin(2 * a + Math.PI)));
+            ptsR.push(new THREE.Vector3(C.x + O.rx * Math.cos(a), C.y + O.ry * Math.sin(a), C.z + 0.014 * Math.sin(2 * a)));
+            ptsO.push(new THREE.Vector3(C.x + O.rx * Math.cos(a + Math.PI), C.y + O.ry * Math.sin(a + Math.PI), C.z + 0.014 * Math.sin(2 * a + Math.PI)));
           }
-          pChispa = new THREE.Vector3(C.x, C.y + 0.05, C.z); esc = 0.06 + 0.012 * Math.sin(t * 7);
+          pChispa = new THREE.Vector3(C.x, C.y + O.ry, C.z); esc = 0.06 + 0.012 * Math.sin(t * 7);
         } else {                             // regresan a casa
           const k = ease((t - 3.6) / 1.4), q = 1 - k;
-          ptsR = bez3(new THREE.Vector3(SP.x + 0.19 * q, SP.y + 0.075 * q, 0.115 * q), new THREE.Vector3(SP.x - 0.24 * q, SP.y + 0.02 * q, 0.075 * q), SP, 60);
-          ptsO = bez3(new THREE.Vector3(SP.x - 0.19 * q, SP.y + 0.075 * q, 0.115 * q), new THREE.Vector3(SP.x + 0.24 * q, SP.y + 0.02 * q, 0.075 * q), SP, 60);
+          ptsR = bez3(new THREE.Vector3(SP.x + O.ancho[1] * q, SP.y + O.sube * q, O.z * q), new THREE.Vector3(SP.x - O.ancho[0] * q, SP.y + 0.02 * q, 0.075 * q), SP, 60);
+          ptsO = bez3(new THREE.Vector3(SP.x - O.ancho[1] * q, SP.y + O.sube * q, O.z * q), new THREE.Vector3(SP.x + O.ancho[0] * q, SP.y + 0.02 * q, 0.075 * q), SP, 60);
           pChispa = SP.clone(); esc = 0.07 - 0.025 * k;
         }
         cintaR.pintar(ptsR, 0.016); cintaO.pintar(ptsO, 0.016);
