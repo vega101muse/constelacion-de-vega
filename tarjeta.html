@@ -283,22 +283,22 @@
           pChispa = SP.clone(); esc = 0.045 + 0.015 * Math.sin(t * 9);
         } else if (t < 2.2) {                // se despegan y se cruzan en el aire
           const k = ease((t - 0.8) / 1.4);
-          ptsR = bez3(SP, new THREE.Vector3(SP.x - 0.24 * k, SP.y + 0.02 * k, 0.10 * k), new THREE.Vector3(SP.x + 0.19 * k, SP.y + 0.075 * k, 0.155 * k), 60);
-          ptsO = bez3(SP, new THREE.Vector3(SP.x + 0.24 * k, SP.y + 0.02 * k, 0.10 * k), new THREE.Vector3(SP.x - 0.19 * k, SP.y + 0.075 * k, 0.155 * k), 60);
-          pChispa = new THREE.Vector3(SP.x, SP.y + 0.075 * k, 0.155 * k); esc = 0.05 + 0.035 * k;
+          ptsR = bez3(SP, new THREE.Vector3(SP.x - 0.24 * k, SP.y + 0.02 * k, 0.075 * k), new THREE.Vector3(SP.x + 0.19 * k, SP.y + 0.075 * k, 0.115 * k), 60);
+          ptsO = bez3(SP, new THREE.Vector3(SP.x + 0.24 * k, SP.y + 0.02 * k, 0.075 * k), new THREE.Vector3(SP.x - 0.19 * k, SP.y + 0.075 * k, 0.115 * k), 60);
+          pChispa = new THREE.Vector3(SP.x, SP.y + 0.075 * k, 0.115 * k); esc = 0.05 + 0.035 * k;
         } else if (t < 3.6) {                // órbita suspendida sobre el pecho
-          const k = (t - 2.2) / 1.4, C = new THREE.Vector3(SP.x, SP.y + 0.012, 0.135);
+          const k = (t - 2.2) / 1.4, C = new THREE.Vector3(SP.x, SP.y - 0.01, 0.095);
           ptsR = []; ptsO = [];
           for (let i = 0; i <= 60; i++) {
             const a = i / 60 * Math.PI * 2 + k * 1.7;
-            ptsR.push(new THREE.Vector3(C.x + 0.20 * Math.cos(a), C.y + 0.08 * Math.sin(a), C.z + 0.02 * Math.sin(2 * a)));
-            ptsO.push(new THREE.Vector3(C.x + 0.20 * Math.cos(a + Math.PI), C.y + 0.08 * Math.sin(a + Math.PI), C.z + 0.02 * Math.sin(2 * a + Math.PI)));
+            ptsR.push(new THREE.Vector3(C.x + 0.185 * Math.cos(a), C.y + 0.05 * Math.sin(a), C.z + 0.014 * Math.sin(2 * a)));
+            ptsO.push(new THREE.Vector3(C.x + 0.185 * Math.cos(a + Math.PI), C.y + 0.05 * Math.sin(a + Math.PI), C.z + 0.014 * Math.sin(2 * a + Math.PI)));
           }
-          pChispa = new THREE.Vector3(C.x, C.y + 0.08, C.z); esc = 0.06 + 0.012 * Math.sin(t * 7);
+          pChispa = new THREE.Vector3(C.x, C.y + 0.05, C.z); esc = 0.06 + 0.012 * Math.sin(t * 7);
         } else {                             // regresan a casa
           const k = ease((t - 3.6) / 1.4), q = 1 - k;
-          ptsR = bez3(new THREE.Vector3(SP.x + 0.19 * q, SP.y + 0.075 * q, 0.155 * q), new THREE.Vector3(SP.x - 0.24 * q, SP.y + 0.02 * q, 0.10 * q), SP, 60);
-          ptsO = bez3(new THREE.Vector3(SP.x - 0.19 * q, SP.y + 0.075 * q, 0.155 * q), new THREE.Vector3(SP.x + 0.24 * q, SP.y + 0.02 * q, 0.10 * q), SP, 60);
+          ptsR = bez3(new THREE.Vector3(SP.x + 0.19 * q, SP.y + 0.075 * q, 0.115 * q), new THREE.Vector3(SP.x - 0.24 * q, SP.y + 0.02 * q, 0.075 * q), SP, 60);
+          ptsO = bez3(new THREE.Vector3(SP.x - 0.19 * q, SP.y + 0.075 * q, 0.115 * q), new THREE.Vector3(SP.x + 0.24 * q, SP.y + 0.02 * q, 0.075 * q), SP, 60);
           pChispa = SP.clone(); esc = 0.07 - 0.025 * k;
         }
         cintaR.pintar(ptsR, 0.016); cintaO.pintar(ptsO, 0.016);
@@ -307,7 +307,7 @@
         const activas = (t > 0.8 && t < 3.8);
         for (const m of motas) {
           const vida = (t / 5 + m.userData.fase) % 1;
-          m.position.set(SP.x + m.userData.dx * vida, SP.y + m.userData.dy * vida + 0.02 * vida, 0.02 + 0.17 * vida);
+          m.position.set(SP.x + m.userData.dx * vida, SP.y + m.userData.dy * vida + 0.02 * vida, 0.02 + 0.12 * vida);
           m.material.opacity = activas ? 0.5 * Math.sin(Math.PI * vida) : 0;
           const e2 = 0.012 + 0.01 * vida; m.scale.set(e2, e2, 1);
         }
