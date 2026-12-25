@@ -53,6 +53,11 @@
   .ar-hud{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.7rem;z-index:5;pointer-events:none}
   .ar-pista{background:rgba(10,10,18,.78);border:1px solid var(--borde);color:var(--texto);border-radius:999px;padding:.55rem 1.2rem;font-size:.98rem;text-align:center;max-width:92vw}
   .ar-cerrar{pointer-events:auto;background:rgba(20,20,30,.9);color:var(--texto);border:1px solid var(--borde);border-radius:999px;padding:.6rem 1.3rem;font-size:1rem;cursor:pointer;font-family:inherit}
+  .elegir{display:flex;gap:.8rem;justify-content:center;margin-top:1.4rem}
+  .opcion-tarjeta{flex:0 1 168px;background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:.55rem;cursor:pointer;color:var(--texto);font-family:inherit}
+  .opcion-tarjeta img{width:100%;display:block;border-radius:9px}
+  .opcion-tarjeta span{display:block;text-align:center;margin-top:.5rem;font-size:.95rem}
+  .opcion-tarjeta.sel{border-color:var(--oro);box-shadow:0 0 0 1px var(--oro),0 10px 26px rgba(0,0,0,.45)}
   .ar-error{display:none;position:absolute;inset:auto 1rem 6.5rem;background:#2a1414;border:1px solid rgba(200,60,60,.55);border-radius:14px;padding:1rem;z-index:6;font-size:.95rem}
 </style>
 </head>
@@ -65,7 +70,18 @@
     <a class="volver" href="index.html">← Volver a la constelación</a>
   </header>
 
-  <img class="tarjeta-img" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega: su retrato ilustrado en la cabina, ante el micrófono, dentro de un marco dorado con estrellas y su isotipo al pie">
+  <img class="tarjeta-img" id="imgTarjeta" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega: su retrato ilustrado en la cabina, ante el micrófono, dentro de un marco dorado con estrellas y su isotipo al pie">
+
+  <div class="elegir" role="group" aria-label="Elige tu tarjeta">
+    <button class="opcion-tarjeta sel" type="button" data-carta="cabina" aria-pressed="true">
+      <img src="assets/img/tarjeta.webp" alt="">
+      <span>La cabina</span>
+    </button>
+    <button class="opcion-tarjeta" type="button" data-carta="capa" aria-pressed="false">
+      <img src="assets/img/tarjeta-capa.webp" alt="">
+      <span>La capa roja</span>
+    </button>
+  </div>
 
   <div class="pasos" aria-label="Cómo funciona">
     <div class="paso"><span class="n">1</span><p>Consigue la tarjeta: impresa, o en la pantalla de otro teléfono o tablet.</p></div>
@@ -80,7 +96,7 @@
 
   <div class="acciones">
     <button class="btn oro" id="btnVida" type="button">Darle vida</button>
-    <a class="btn" href="assets/ar/tarjeta-imprimir.png" download="tarjeta-viva-vega.png">Descargar la tarjeta para imprimir</a>
+    <a class="btn" id="linkImprimir" href="assets/ar/tarjeta-imprimir.png" download="tarjeta-viva-vega.png">Descargar la tarjeta para imprimir</a>
     <button class="btn" id="btnPantalla" type="button">Mostrar la tarjeta en pantalla completa</button>
     <button class="btn" id="btnSinAr" type="button">Verla viva sin cámara</button>
   </div>
@@ -90,15 +106,15 @@
 <!-- tarjeta a pantalla completa -->
 <div class="modal" id="modalPantalla" role="dialog" aria-label="Tarjeta a pantalla completa">
   <button class="cerrar" type="button" data-cerrar="modalPantalla">Cerrar ✕</button>
-  <img class="tarjeta-full" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega a pantalla completa, lista para ser leída por otra cámara">
+  <img class="tarjeta-full" id="imgPantalla" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega a pantalla completa, lista para ser leída por otra cámara">
 </div>
 
 <!-- verla sin AR -->
 <div class="modal" id="modalSinAr" role="dialog" aria-label="La tarjeta viva sin cámara">
   <button class="cerrar" type="button" data-cerrar="modalSinAr">Cerrar ✕</button>
   <div class="sin-ar">
-    <img class="base" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega con el retrato animado">
-    <video src="assets/ar/loop.mp4" autoplay muted loop playsinline></video>
+    <img class="base" id="imgSinAr" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega con el retrato animado">
+    <video id="videoSinAr" src="assets/ar/loop.mp4" autoplay muted loop playsinline></video>
   </div>
 </div>
 
@@ -136,6 +152,42 @@
     cerrar(b.dataset.cerrar);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }));
+  // --- las tarjetas de la baraja ---
+  const CARTAS = {
+    cabina: { nombre: 'La cabina', mind: './assets/ar/targets.mind', loop: './assets/ar/loop.mp4',
+      prof: 'assets/ar/profundidad.png', sp: [-0.008, 0.088],
+      img: 'assets/img/tarjeta.webp', imprimir: 'assets/ar/tarjeta-imprimir.png',
+      alt: 'Tarjeta de Vega: su retrato ilustrado en la cabina, ante el micrófono, dentro de un marco dorado con estrellas y su isotipo al pie' },
+    capa: { nombre: 'La capa roja', mind: './assets/ar/targets-capa.mind', loop: './assets/ar/loop-capa.mp4',
+      prof: 'assets/ar/profundidad-capa.png', sp: [-0.034, 0.235],
+      img: 'assets/img/tarjeta-capa.webp', imprimir: 'assets/ar/tarjeta-capa-imprimir.png',
+      alt: 'Tarjeta de Vega: de pie con su capa larga de terciopelo rojo bajo un haz de luz, dentro de un marco dorado con estrellas y su isotipo al pie' }
+  };
+  let cartaActual = 'cabina';
+  function elegirCarta(clave) {
+    if (!CARTAS[clave] || clave === cartaActual) return;
+    cartaActual = clave;
+    const c = CARTAS[clave];
+    document.getElementById('imgTarjeta').src = c.img;
+    document.getElementById('imgTarjeta').alt = c.alt;
+    document.getElementById('imgPantalla').src = c.img;
+    document.getElementById('imgSinAr').src = c.img;
+    const v = document.getElementById('videoSinAr');
+    v.src = c.loop.replace('./', '');
+    v.load();
+    const li = document.getElementById('linkImprimir');
+    li.href = c.imprimir;
+    li.setAttribute('download', clave === 'capa' ? 'tarjeta-viva-vega-capa-roja.png' : 'tarjeta-viva-vega.png');
+    document.querySelectorAll('.opcion-tarjeta').forEach(b => {
+      const sel = b.dataset.carta === clave;
+      b.classList.toggle('sel', sel);
+      b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    });
+    if (arActivo) cerrarAr();
+  }
+  document.querySelectorAll('.opcion-tarjeta').forEach(b =>
+    b.addEventListener('click', () => elegirCarta(b.dataset.carta)));
+
   document.getElementById('btnPantalla').addEventListener('click', () => {
     const m = document.getElementById('modalPantalla');
     abrir('modalPantalla');
@@ -175,9 +227,10 @@
       }
       const THREE = await import('./lib/three.module.js');
       const { MindARThree } = await import('./lib/mindar-image-three.prod.js');
+      const cfg = CARTAS[cartaActual];
       mindar = new MindARThree({
         container: document.getElementById('arContenedor'),
-        imageTargetSrc: './assets/ar/targets.mind',
+        imageTargetSrc: cfg.mind,
         maxTrack: 1,
         filterMinCF: 0.0005,
         filterBeta: 0.005,
@@ -188,7 +241,7 @@
       const anchor = mindar.addAnchor(0);
 
       const video = document.createElement('video');
-      video.src = './assets/ar/loop.mp4';
+      video.src = cfg.loop;
       video.muted = true; video.loop = true; video.playsInline = true;
       video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
       video.preload = 'auto';
@@ -205,7 +258,7 @@
         const imgProf = await new Promise((res, rej) => {
           const im = new Image();
           im.onload = () => res(im); im.onerror = rej;
-          im.src = 'assets/ar/profundidad.png';
+          im.src = cfg.prof;
         });
         const cv = document.createElement('canvas');
         cv.width = imgProf.naturalWidth; cv.height = imgProf.naturalHeight;
@@ -232,7 +285,7 @@
       anchor.group.add(plano);
 
       // ---------- LA LUZ SALE DE LA TARJETA (v2: 3D real sobre el retrato) ----------
-      const SP = new THREE.Vector3(-0.008, 0.088, 0.004); // chispa del isotipo, unidades del marcador
+      const SP = new THREE.Vector3(cfg.sp[0], cfg.sp[1], 0.004); // chispa de esta tarjeta, unidades del marcador
       function bez3(p0, p1, p2, n) {
         const out = [];
         for (let i = 0; i <= n; i++) {

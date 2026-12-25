@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-  <img src="assets/img/tarjeta.webp" alt="Tarjeta de Vega a pantalla completa, lista para ser leída por otra cámara">
+  <img id="imgMarcador" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega a pantalla completa, lista para ser leída por otra cámara">
   <div class="pista" id="pista">Brillo al 70–80% · apunta con el otro teléfono</div>
   <script>
     const p = document.getElementById('pista');
@@ -25,5 +25,10 @@
       p.style.opacity = '0';
     });
   </script>
+<script>
+  if (new URLSearchParams(location.search).get('c') === 'capa') {
+    document.getElementById('imgMarcador').src = 'assets/img/tarjeta-capa.webp';
+  }
+</script>
 </body>
 </html>
