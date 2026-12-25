@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>La tarjeta viva — La constelación de Vega</title>
+<meta name="description" content="La tarjeta viva de Vega: imprímela o muéstrala en otra pantalla, apunta tu cámara y mira el retrato cobrar vida.">
+<link rel="icon" href="assets/isotipo.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="La constelación de Vega">
+<meta property="og:title" content="La tarjeta viva — La constelación de Vega">
+<meta property="og:description" content="Un retrato impreso que cobra vida cuando lo miras con tu cámara.">
+<meta property="og:url" content="https://vega101muse.github.io/constelacion-de-vega/tarjeta.html">
+<meta property="og:image" content="https://vega101muse.github.io/constelacion-de-vega/assets/img/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0b12;--surface:#15151f;--texto:#f2ecdd;--tenue:#a7a7b8;--oro:#d4af37;--rojo:#c83c3c;--borde:rgba(212,175,55,.35)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;padding:0 1.1rem 4rem}
+  .wrap{max-width:640px;margin:0 auto}
+  header{text-align:center;padding:2.2rem 0 0}
+  header .iso{width:58px;height:58px;filter:drop-shadow(0 0 12px rgba(212,175,55,.35))}
+  h1{font-family:"Marcellus",serif;font-weight:400;font-size:clamp(2rem,8vw,3rem);margin-top:.6rem}
+  .sub{color:var(--tenue);margin-top:.5rem}
+  .volver{display:inline-block;margin-top:1rem;color:var(--oro);text-decoration:none;border:1px solid var(--borde);border-radius:999px;padding:.35rem 1rem;font-size:.92rem}
+  .tarjeta-img{display:block;width:min(88vw,380px);margin:1.8rem auto 0;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  .pasos{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin:1.8rem 0 .4rem}
+  .paso{flex:1 1 160px;background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:.9rem .8rem;text-align:center}
+  .paso .n{display:block;font-family:"Marcellus",serif;color:var(--oro);font-size:1.5rem}
+  .paso p{font-size:.92rem;color:var(--texto)}
+  .acciones{display:grid;gap:.8rem;margin-top:1.6rem}
+  .btn{display:block;width:100%;text-align:center;border-radius:14px;padding:1rem 1.1rem;font-size:1.05rem;cursor:pointer;text-decoration:none;border:1px solid var(--borde);background:var(--surface);color:var(--texto);font-family:inherit}
+  .btn.oro{background:var(--oro);color:#171205;border-color:var(--oro);font-weight:600}
+  .btn:active{transform:scale(.99)}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .nota{color:var(--tenue);font-size:.9rem;text-align:center;margin-top:1rem}
+  .aviso{display:none;background:#2a1414;border:1px solid rgba(200,60,60,.5);border-radius:14px;padding:1rem;margin-top:1.4rem;font-size:.95rem}
+  .aviso button{margin-top:.7rem;background:none;border:1px solid var(--rojo);color:#f0b9b9;border-radius:999px;padding:.4rem 1rem;cursor:pointer;font-family:inherit}
+  .modal{position:fixed;inset:0;background:#000;display:none;z-index:60;align-items:center;justify-content:center}
+  .modal.abierto{display:flex}
+  .modal img.tarjeta-full{max-width:100vw;max-height:100dvh;object-fit:contain}
+  .modal .cerrar{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;background:rgba(20,20,30,.85);color:var(--texto);border:1px solid var(--borde);border-radius:999px;padding:.55rem 1.1rem;font-size:1rem;cursor:pointer;font-family:inherit}
+  .sin-ar{position:relative;width:min(94vw,430px)}
+  .sin-ar img.base{width:100%;display:block;border-radius:10px}
+  .sin-ar video{position:absolute;left:15.32%;top:17.16%;width:69.35%;height:61.50%;object-fit:cover}
+  #arVista{position:fixed;inset:0;background:#000;display:none;z-index:70}
+  #arVista.abierto{display:block}
+  #arContenedor{position:absolute;inset:0;overflow:hidden}
+  #arContenedor canvas{display:block}
+  .ar-hud{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.7rem;z-index:5;pointer-events:none}
+  .ar-pista{background:rgba(10,10,18,.78);border:1px solid var(--borde);color:var(--texto);border-radius:999px;padding:.55rem 1.2rem;font-size:.98rem;text-align:center;max-width:92vw}
+  .ar-cerrar{pointer-events:auto;background:rgba(20,20,30,.9);color:var(--texto);border:1px solid var(--borde);border-radius:999px;padding:.6rem 1.3rem;font-size:1rem;cursor:pointer;font-family:inherit}
+  .ar-error{display:none;position:absolute;inset:auto 1rem 6.5rem;background:#2a1414;border:1px solid rgba(200,60,60,.55);border-radius:14px;padding:1rem;z-index:6;font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="iso" src="assets/isotipo.webp" alt="" aria-hidden="true">
+    <h1>La tarjeta viva</h1>
+    <p class="sub">Un retrato que cobra vida cuando lo miras con tu cámara.</p>
+    <a class="volver" href="index.html">← Volver a la constelación</a>
+  </header>
+
+  <img class="tarjeta-img" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega: su retrato ilustrado en la cabina, ante el micrófono, dentro de un marco dorado con estrellas y su isotipo al pie">
+
+  <div class="pasos" aria-label="Cómo funciona">
+    <div class="paso"><span class="n">1</span><p>Consigue la tarjeta: impresa, o en la pantalla de otro teléfono o tablet.</p></div>
+    <div class="paso"><span class="n">2</span><p>Pulsa «Darle vida» y permite el acceso a tu cámara.</p></div>
+    <div class="paso"><span class="n">3</span><p>Encuadra la tarjeta completa, apóyala en una superficie plana… y mira.</p></div>
+  </div>
+
+  <div class="aviso" id="avisoWebview">
+    <strong>Estás dentro de otra app.</strong> Los navegadores internos de Instagram, WhatsApp o TikTok no pueden abrir la cámara. Abre esta página en Chrome o Safari:
+    <br><button type="button" id="btnCopiar">Copiar el enlace de esta sala</button>
+  </div>
+
+  <div class="acciones">
+    <button class="btn oro" id="btnVida" type="button">Darle vida</button>
+    <a class="btn" href="assets/ar/tarjeta-imprimir.png" download="tarjeta-viva-vega.png">Descargar la tarjeta para imprimir</a>
+    <button class="btn" id="btnPantalla" type="button">Mostrar la tarjeta en pantalla completa</button>
+    <button class="btn" id="btnSinAr" type="button">Verla viva sin cámara</button>
+  </div>
+  <p class="nota">Impresa en papel mate se lee mejor, de unos 15 cm de ancho. En pantalla, sube el brillo a 70–80% y evita reflejos.</p>
+</div>
+
+<!-- tarjeta a pantalla completa -->
+<div class="modal" id="modalPantalla" role="dialog" aria-label="Tarjeta a pantalla completa">
+  <button class="cerrar" type="button" data-cerrar="modalPantalla">Cerrar ✕</button>
+  <img class="tarjeta-full" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega a pantalla completa, lista para ser leída por otra cámara">
+</div>
+
+<!-- verla sin AR -->
+<div class="modal" id="modalSinAr" role="dialog" aria-label="La tarjeta viva sin cámara">
+  <button class="cerrar" type="button" data-cerrar="modalSinAr">Cerrar ✕</button>
+  <div class="sin-ar">
+    <img class="base" src="assets/img/tarjeta.webp" alt="Tarjeta de Vega con el retrato animado">
+    <video src="assets/ar/loop.mp4" autoplay muted loop playsinline></video>
+  </div>
+</div>
+
+<!-- vista AR -->
+<div id="arVista" role="dialog" aria-label="Vista de realidad aumentada">
+  <div id="arContenedor"></div>
+  <div class="ar-error" id="arError"></div>
+  <div class="ar-hud">
+    <div class="ar-pista" id="arPista">Preparando la experiencia…</div>
+    <button class="ar-cerrar" id="btnCerrarAr" type="button">Cerrar cámara ✕</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+<script>
+  // --- aviso de navegador interno (Instagram/WhatsApp/TikTok rompen la cámara) ---
+  if (/Instagram|FBAN|FBAV|TikTok|WhatsApp|musical_ly/i.test(navigator.userAgent)) {
+    document.getElementById('avisoWebview').style.display = 'block';
+  }
+  document.getElementById('btnCopiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href); document.getElementById('btnCopiar').textContent = 'Enlace copiado ✓'; }
+    catch (e) { document.getElementById('btnCopiar').textContent = location.href; }
+  });
+
+  // --- modales ---
+  const abrir = id => document.getElementById(id).classList.add('abierto');
+  const cerrar = id => document.getElementById(id).classList.remove('abierto');
+  document.getElementById('btnSinAr').addEventListener('click', () => abrir('modalSinAr'));
+  document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => {
+    cerrar(b.dataset.cerrar);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }));
+  document.getElementById('btnPantalla').addEventListener('click', () => {
+    const m = document.getElementById('modalPantalla');
+    abrir('modalPantalla');
+    if (m.requestFullscreen) m.requestFullscreen().catch(() => {});
+  });
+
+  // --- AR: carga perezosa, solo al pulsar «Darle vida» ---
+  let mindar = null, arActivo = false;
+  const btnVida = document.getElementById('btnVida');
+  const pista = document.getElementById('arPista');
+  const errorCaja = document.getElementById('arError');
+
+  async function cerrarAr() {
+    if (mindar) {
+      try { mindar.renderer.setAnimationLoop(null); } catch (e) {}
+      try { await mindar.stop(); } catch (e) {}
+    }
+    arActivo = false;
+    document.getElementById('arVista').classList.remove('abierto');
+    document.getElementById('arContenedor').innerHTML = '';
+    mindar = null;
+    btnVida.disabled = false;
+    btnVida.textContent = 'Darle vida';
+  }
+  document.getElementById('btnCerrarAr').addEventListener('click', cerrarAr);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && arActivo) cerrarAr(); });
+
+  btnVida.addEventListener('click', async () => {
+    btnVida.disabled = true;
+    btnVida.textContent = 'Preparando la experiencia…';
+    errorCaja.style.display = 'none';
+    document.getElementById('arVista').classList.add('abierto');
+    pista.textContent = 'Preparando la experiencia…';
+    try {
+      const THREE = await import('./lib/three.module.js');
+      const { MindARThree } = await import('./lib/mindar-image-three.prod.js');
+      mindar = new MindARThree({
+        container: document.getElementById('arContenedor'),
+        imageTargetSrc: './assets/ar/targets.mind',
+        maxTrack: 1,
+        filterMinCF: 0.0005,
+        filterBeta: 0.005,
+        warmupTolerance: 5,
+        missTolerance: 6,
+      });
+      const { renderer, scene, camera } = mindar;
+      const anchor = mindar.addAnchor(0);
+
+      const video = document.createElement('video');
+      video.src = './assets/ar/loop.mp4';
+      video.muted = true; video.loop = true; video.playsInline = true;
+      video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+      video.preload = 'auto';
+
+      const textura = new THREE.VideoTexture(video);
+      textura.colorSpace = THREE.SRGBColorSpace;
+      textura.minFilter = THREE.LinearFilter;
+      textura.magFilter = THREE.LinearFilter;
+      const plano = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.6935, 0.8669),
+        new THREE.MeshBasicMaterial({ map: textura, toneMapped: false })
+      );
+      plano.position.set(0, 0.0294, 0.001);
+      anchor.group.add(plano);
+
+      anchor.onTargetFound = () => { pista.textContent = 'Ahí está. Inclina la tarjeta despacio.'; video.play().catch(() => {}); };
+      anchor.onTargetLost = () => { pista.textContent = 'Encuadra la tarjeta completa…'; video.pause(); };
+
+      pista.textContent = 'Permite la cámara y encuadra la tarjeta completa.';
+      await mindar.start();
+      arActivo = true;
+      renderer.setAnimationLoop(() => { renderer.render(scene, camera); });
+    } catch (e) {
+      errorCaja.style.display = 'block';
+      errorCaja.innerHTML = '<strong>No se pudo abrir la cámara.</strong><br>Si denegaste el permiso: en iPhone toca «aA» en la barra de direcciones → Cámara → Permitir; en Android toca el icono junto a la dirección → Permisos → Cámara. Después recarga la página. También puedes cerrar y pulsar «Verla viva sin cámara».';
+      pista.textContent = 'Algo se atravesó.';
+    }
+  });
+</script>
+</body>
+</html>
