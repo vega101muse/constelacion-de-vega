@@ -101,11 +101,14 @@
   .centro .disco img{width:100%;height:100%;object-fit:cover}
   .centro .bajo{margin-top:.6rem;font-family:"Marcellus",serif;font-size:1rem;color:var(--oro)}
   .pieza{position:absolute;transform:translate(-50%,-50%);z-index:3;width:clamp(76px,19vw,124px);text-align:center}
-  .pieza .marco{width:clamp(64px,16.5vw,108px);height:clamp(64px,16.5vw,108px);margin:0 auto;border-radius:18px;overflow:hidden;
+  .pieza .marco{width:clamp(64px,16.5vw,108px);height:clamp(64px,16.5vw,108px);margin:0 auto;border-radius:50%;overflow:hidden;
     border:1.5px solid rgba(242,236,221,.35);box-shadow:0 8px 24px rgba(0,0,0,.55);transition:transform .3s ease,border-color .3s ease;position:relative;background:var(--panel)}
+  .pieza.ancha{width:clamp(100px,26vw,164px)}
+  .pieza .marco.oval{width:clamp(92px,24vw,148px);height:clamp(60px,15.5vw,98px)}
   .pieza .marco img{width:100%;height:100%;object-fit:cover}
   .pieza:hover .marco,.pieza:focus-visible .marco{transform:scale(1.09) rotate(-1.2deg);border-color:var(--oro)}
-  .pieza .nombrep{margin-top:.4rem;font-size:.76rem;color:var(--texto);text-shadow:0 1px 8px #000;line-height:1.25}
+  .pieza .nombrep{margin-top:.4rem;font-size:.72rem;color:var(--texto);text-shadow:0 1px 8px #000;line-height:1.25;
+    display:inline-block;background:rgba(11,11,18,.55);padding:.12rem .45rem;border-radius:999px}
   .pieza .play{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:rgba(11,11,18,.78);
     color:var(--oro);display:flex;align-items:center;justify-content:center;font-size:.7rem;border:1px solid var(--oro-suave)}
   @keyframes flotar{0%,100%{margin-top:0}50%{margin-top:-9px}}
@@ -1174,6 +1177,7 @@ const SERIES = [
     ]}
 ];
 
+const ORIENT_H = new Set(["arranque","atelier","balustrada","ciudad-mural","eclipse","faro","floral","mortales","robados","ruta"]);
 const $ = s => document.querySelector(s);
 const cielo = $("#cielo"), orbita = $("#orbita"), luz = $("#luz");
 let serieActual = null, piezaActual = 0, pulsoHecho = false;
@@ -1230,10 +1234,11 @@ function abrirSerie(id, empujar){
     const ang = (-90 + i * 360 / n) * Math.PI / 180;
     const x = 50 + 43 * Math.cos(ang), y = 50 + 39 * Math.sin(ang);
     const b = document.createElement("button");
-    b.className = "pieza"; b.type = "button";
+    const esOval = ORIENT_H.has(p.id);
+    b.className = esOval ? "pieza ancha" : "pieza"; b.type = "button";
     b.style.left = x + "%"; b.style.top = y + "%";
     b.setAttribute("aria-label", "Ver " + p.t);
-    b.innerHTML = `<span class="marco" style="animation-delay:${(i * 0.6).toFixed(1)}s">
+    b.innerHTML = `<span class="marco${esOval ? " oval" : ""}" style="animation-delay:${(i * 0.6).toFixed(1)}s">
         <img src="assets/img/${p.id}-mini.webp" alt="" loading="lazy">${p.video ? '<span class="play">▶</span>' : ""}</span>
       <span class="nombrep" style="display:block">${p.t}</span>`;
     b.addEventListener("click", () => abrirLuz(i, true));
