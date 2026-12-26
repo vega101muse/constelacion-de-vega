@@ -93,7 +93,10 @@
   .orbita.visible{display:block}
   .orbita h2{text-align:center;font-size:clamp(1.6rem,6vw,2.5rem)}
   .orbita .frase{text-align:center;color:var(--tenue);margin-top:.45rem;font-style:italic}
-  .escena{position:relative;width:min(1020px,100%);height:min(76svh,660px);margin:1.6rem auto 0}
+  .escena{position:relative;width:min(1020px,100%);height:min(76svh,660px);margin:1.6rem auto 0;touch-action:pan-y;cursor:grab}
+  .escena.agarrando{cursor:grabbing}
+  .orbita .pista{text-align:center;color:var(--tenue);font-size:.82rem;margin-top:.8rem;letter-spacing:.04em}
+  .pieza img{-webkit-user-drag:none;user-select:none}
   .escena .anillo{position:absolute;inset:0;width:100%;height:100%}
   .centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(120px,30vw,210px);text-align:center;z-index:2}
   .centro .disco{display:block;width:clamp(104px,26vw,180px);height:clamp(104px,26vw,180px);margin:0 auto;border-radius:50%;overflow:hidden;
@@ -1072,6 +1075,7 @@
 <section class="orbita" id="orbita" aria-live="polite">
   <h2 id="orbTitulo"></h2>
   <p class="frase" id="orbFrase"></p>
+  <p class="pista">Arrastra para girar el dial · Toca una pieza para traerla al frente; tócala de nuevo para abrirla</p>
   <div class="escena" id="escena">
     <svg class="anillo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <ellipse cx="50" cy="50" rx="46" ry="40" fill="none" stroke="rgba(212,175,55,.3)" stroke-width=".4" stroke-dasharray="1.6 1.4"/>
@@ -1229,26 +1233,119 @@ function abrirSerie(id, empujar){
   $("#orbBajo").textContent = s.corto;
   orbita.querySelectorAll(".pieza").forEach(n => n.remove());
   const escena = $("#escena");
-  const n = s.piezas.length;
+  dial.rot = 0; dial.piezas = [];
+  cancelarGiro();
   s.piezas.forEach((p, i) => {
-    const ang = (-90 + i * 360 / n) * Math.PI / 180;
-    const x = 50 + 43 * Math.cos(ang), y = 50 + 39 * Math.sin(ang);
     const b = document.createElement("button");
     const esOval = ORIENT_H.has(p.id);
     b.className = esOval ? "pieza ancha" : "pieza"; b.type = "button";
-    b.style.left = x + "%"; b.style.top = y + "%";
     b.setAttribute("aria-label", "Ver " + p.t);
     b.innerHTML = `<span class="marco${esOval ? " oval" : ""}" style="animation-delay:${(i * 0.6).toFixed(1)}s">
         <img src="assets/img/${p.id}-mini.webp" alt="" loading="lazy">${p.video ? '<span class="play">▶</span>' : ""}</span>
       <span class="nombrep" style="display:block">${p.t}</span>`;
-    b.addEventListener("click", () => abrirLuz(i, true));
+    b.addEventListener("click", () => toquePieza(i));
     escena.appendChild(b);
+    dial.piezas.push(b);
   });
+  colocarPiezas();
   orbita.classList.add("visible");
   if (empujar) history.pushState(null, "", "#" + s.id);
   rastro([{texto:"La sala", accion:irSala}, {texto:s.nombre, actual:true, accion:()=>{}}]);
   orbita.scrollIntoView({behavior:"smooth"});
 }
+
+/* ---- el dial de la órbita ---- */
+const dial = {rot: 0, piezas: [], raf: null};
+const MOV_RED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+function colocarPiezas(){
+  const n = dial.piezas.length; if (!n) return;
+  dial.piezas.forEach((b, i) => {
+    const grados = -90 + i * 360 / n + dial.rot;
+    const a = grados * Math.PI / 180;
+    b.style.left = (50 + 43 * Math.cos(a)) + "%";
+    b.style.top = (50 + 39 * Math.sin(a)) + "%";
+    const cerca = Math.cos((grados + 90) * Math.PI / 180);
+    b.style.transform = `translate(-50%,-50%) scale(${(1 + 0.13 * cerca).toFixed(3)})`;
+    b.style.zIndex = Math.round(3 + 3 * cerca);
+  });
+}
+function cancelarGiro(){ if (dial.raf) cancelAnimationFrame(dial.raf); dial.raf = null; }
+function animarRot(destino, dur, easing){
+  cancelarGiro();
+  if (MOV_RED || dur <= 0){ dial.rot = destino; colocarPiezas(); return; }
+  const desde = dial.rot, t0 = performance.now();
+  const paso = ahora => {
+    const p = Math.min(1, (ahora - t0) / dur);
+    dial.rot = desde + (destino - desde) * easing(p);
+    colocarPiezas();
+    dial.raf = p < 1 ? requestAnimationFrame(paso) : null;
+  };
+  dial.raf = requestAnimationFrame(paso);
+}
+function deltaAlFrente(i){
+  const n = dial.piezas.length;
+  const pos = (((-90 + i * 360 / n + dial.rot) % 360) + 360) % 360;
+  return ((270 - pos + 540) % 360) - 180;
+}
+function ajustarAlFrente(){
+  const n = dial.piezas.length; if (!n) return;
+  let mejor = 0, mejorDelta = Infinity;
+  for (let i = 0; i < n; i++){ const d = deltaAlFrente(i); if (Math.abs(d) < Math.abs(mejorDelta)){ mejorDelta = d; mejor = i; } }
+  animarRot(dial.rot + mejorDelta, 420, easeOut);
+}
+let suprimirClic = false;
+function toquePieza(i){
+  if (suprimirClic) return;
+  const d = deltaAlFrente(i);
+  if (Math.abs(d) < 8) abrirLuz(i, true);
+  else animarRot(dial.rot + d, 620, easeInOut);
+}
+(function(){
+  const escena = $("#escena");
+  let drag = null;
+  const angPuntero = e => {
+    const r = escena.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    return Math.atan2((e.clientY - cy) / (r.height * 0.39), (e.clientX - cx) / (r.width * 0.43)) * 180 / Math.PI;
+  };
+  escena.addEventListener("dragstart", e => e.preventDefault());
+  escena.addEventListener("pointerdown", e => {
+    if (!serieActual || !dial.piezas.length) return;
+    cancelarGiro();
+    drag = {ang: angPuntero(e), mov: 0, ultimo: performance.now(), vel: 0};
+    escena.classList.add("agarrando");
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const a = angPuntero(e);
+    const d = ((a - drag.ang + 540) % 360) - 180;
+    drag.ang = a;
+    const ahora = performance.now(), dt = Math.max(1, ahora - drag.ultimo);
+    drag.vel = d / dt * 16.7; drag.ultimo = ahora;
+    drag.mov += Math.abs(d);
+    dial.rot += d;
+    colocarPiezas();
+  });
+  const finDrag = () => {
+    if (!drag) return;
+    const v = drag.vel, mov = drag.mov; drag = null;
+    escena.classList.remove("agarrando");
+    if (mov > 4){ suprimirClic = true; setTimeout(() => suprimirClic = false, 350); }
+    if (!MOV_RED && Math.abs(v) > 0.25){
+      let vel = v;
+      const paso = () => {
+        dial.rot += vel; vel *= 0.95; colocarPiezas();
+        if (Math.abs(vel) > 0.05) dial.raf = requestAnimationFrame(paso);
+        else { dial.raf = null; ajustarAlFrente(); }
+      };
+      cancelarGiro(); dial.raf = requestAnimationFrame(paso);
+    } else ajustarAlFrente();
+  };
+  window.addEventListener("pointerup", finDrag);
+  window.addEventListener("pointercancel", finDrag);
+})();
 
 /* ---- lightbox ---- */
 function abrirLuz(i, empujar){
